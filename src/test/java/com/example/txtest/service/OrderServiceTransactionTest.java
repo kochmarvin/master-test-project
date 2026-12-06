@@ -44,12 +44,13 @@ class OrderServiceTransactionTest {
     }
 
     @Test
-    void failureAfterInvoiceRollsBackOrderAndInvoice() {
+    void failureAfterInvoiceRollsBackOrderButKeepsInvoice() {
         assertThrows(IllegalStateException.class,
                 () -> orderService.processOrder("ORD-2", "Bob", new BigDecimal("50.00"), true));
 
-        // V1: Bestellung und Rechnung liegen in derselben Transaktion (T1) -> beide zurückgerollt
+        // V2: Rechnung wurde in eigener REQUIRES_NEW-Transaktion (T2) committet,
+        // nur die Bestellung (T1) wird zurückgerollt
         assertEquals(0, orderRepository.count());
-        assertEquals(0, invoiceRepository.count());
+        assertEquals(1, invoiceRepository.count());
     }
 }
