@@ -154,4 +154,29 @@ Die Fehlerauslösung (`failAfterInvoice`) ist in V1 und V2 identisch.
 
 ## Git-Historie und relevante Commits
 
-Commit-Hashes und Testergebnisse werden nach Abschluss des Refactorings ergänzt.
+| Rolle | Commit-Hash | Nachricht |
+|-------|-------------|-----------|
+| **V1** (vor dem Refactoring) | `dce15e066ca02922c51da44535908b88e5d2c42b` | `feat: initial transaction test scenario` |
+| **V2** (Move Method) | `ce1f5c9482a03ef046df4b7ed49524975d75d2bd` | `refactor: move saveInvoice to InvoiceService` |
+| Testanpassung an V2 | `90467de6062c7b37806c95cde46c8891573e7b4d` | `test: expect committed invoice after rollback due to REQUIRES_NEW` |
+
+Für die Analyse des Refactorings ist das Commit-Paar **V1 → V2**
+(`dce15e0` → `ce1f5c9`) relevant. Der Refactoring-Commit ändert ausschließlich
+`OrderService.java` und `InvoiceService.java`.
+
+Diese README-Ergänzung erfolgt in einem eigenen, nachgelagerten Dokumentations-Commit,
+da ein Commit seinen eigenen Hash nicht enthalten kann.
+
+### Testergebnisse je Commit
+
+Ausgeführt mit `./mvnw clean test` (JDK 21.0.12, macOS):
+
+| Commit | Ergebnis | Erläuterung |
+|--------|----------|-------------|
+| `dce15e0` (V1) | 2 Tests, 0 Fehler | Rollback entfernt Bestellung **und** Rechnung. |
+| `ce1f5c9` (V2) | 2 Tests, **1 Fehler (erwartet)** | `failureAfterInvoiceRollsBackOrderAndInvoice`: `expected: <0> but was: <1>` bei `invoiceRepository.count()`. Der unveränderte V1-Test belegt damit die Verhaltensänderung: Die Rechnung bleibt nach dem Rollback bestehen. Die Bestellungs-Assertion davor ist erfüllt. |
+| `90467de` (V2 + Testanpassung) | 2 Tests, 0 Fehler | Test `failureAfterInvoiceRollsBackOrderButKeepsInvoice` erwartet 0 Bestellungen und 1 Rechnung. |
+
+Der fehlschlagende Test am Refactoring-Commit ist eine bewusste Folge der Trennung
+von Refactoring- und Teständerung. Der Produktivcode ist an allen Commits
+kompilierbar und lauffähig.
