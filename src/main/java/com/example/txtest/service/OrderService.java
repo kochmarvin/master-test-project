@@ -1,6 +1,5 @@
 package com.example.txtest.service;
 
-import com.example.txtest.entity.Invoice;
 import com.example.txtest.entity.Order;
 import com.example.txtest.repository.InvoiceRepository;
 import com.example.txtest.repository.OrderRepository;
@@ -27,15 +26,10 @@ public class OrderService {
     @Transactional
     public Order processOrder(String orderNumber, String customerName, BigDecimal amount, boolean failAfterInvoice) {
         Order order = orderRepository.save(new Order(orderNumber, customerName, amount));
-        saveInvoice(order);
+        invoiceService.saveInvoice(order);
         if (failAfterInvoice) {
             throw new IllegalStateException("Simulated failure after saving invoice for order " + orderNumber);
         }
         return order;
-    }
-
-    public Invoice saveInvoice(Order order) {
-        Invoice invoice = new Invoice(order.getOrderNumber(), order.getAmount());
-        return invoiceRepository.save(invoice);
     }
 }

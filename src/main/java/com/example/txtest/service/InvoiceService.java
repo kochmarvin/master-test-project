@@ -1,5 +1,7 @@
 package com.example.txtest.service;
 
+import com.example.txtest.entity.Invoice;
+import com.example.txtest.entity.Order;
 import com.example.txtest.repository.InvoiceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -17,5 +19,10 @@ public class InvoiceService {
 
     public long countInvoices() {
         return invoiceRepository.count();
+    }
+
+    public Invoice saveInvoice(Order order) {
+        Invoice invoice = new Invoice(order.getOrderNumber(), order.getAmount());
+        return invoiceRepository.save(invoice);
     }
 }
